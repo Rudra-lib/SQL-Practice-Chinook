@@ -149,3 +149,127 @@ LEFT JOIN Customer c ON
 
 
 --27.Show the number of customers supported by each employee.
+SELECT
+	e.EmployeeId ,
+	e.FirstName || ' ' || e.LastName AS EmployeeFullName,
+	COUNT(c.CustomerId) AS NumOfCustPerEmployee
+FROM
+	Employee e
+LEFT JOIN Customer c ON
+	e.EmployeeId = c.SupportRepId
+GROUP BY
+	e.EmployeeId,
+	e.FirstName,
+	e.LastName
+
+
+--28.List all tracks that belong to the “Rock” genre.
+SELECT
+	t.TrackId,
+	t.Name AS TrackName,
+	g.GenreId ,
+	g.Name AS GenreName
+FROM
+	Track t
+INNER JOIN Genre g ON
+	t.GenreId = g.GenreId
+WHERE
+	g.Name = 'Rock'
+
+
+--29.Find all invoices that have more than 3 line items.
+SELECT
+	i.InvoiceId ,
+	COUNT(il.InvoiceLineId) AS NumOfInvoiceLines
+FROM
+	Invoice i
+INNER JOIN InvoiceLine il ON
+	i.InvoiceId = il.InvoiceId
+GROUP BY
+	i.InvoiceId
+HAVING COUNT(il.InvoiceLineId) > 3
+
+
+--30.Show total quantity sold per track.
+SELECT
+	t.TrackId ,
+	t.Name AS TrackName,
+	IFNULL(SUM(il.Quantity), 0) AS TotalTrackQuantity
+FROM
+	Track t
+LEFT JOIN InvoiceLine il ON
+	t.TrackId = il.TrackId
+GROUP BY
+	t.TrackId ,
+	t.Name
+--Gemini added left and ifnull -- which is important.
+
+
+--31.Display playlist names and number of tracks in each playlist.
+SELECT
+	p.PlaylistId,
+	p.Name AS PlaylistName,
+	COUNT(pt.TrackId) AS NumOfTracks
+FROM
+	Playlist p
+LEFT JOIN PlaylistTrack pt ON
+	p.PlaylistId = pt.PlaylistId
+GROUP BY
+	p.PlaylistId,
+	p.Name
+ORDER BY
+	NumOfTracks DESC
+--Both added left -- which is important.
+
+
+--32.Show the most recent invoice date.
+SELECT
+	i.InvoiceDate
+FROM
+	Invoice i
+ORDER BY
+	i.InvoiceDate DESC
+LIMIT 1
+
+
+SELECT
+	MAX(i.InvoiceDate) AS RecentInvoiceDate
+FROM
+	Invoice i
+
+
+--33.Find customers who have never made a purchase (subquery).
+SELECT
+	c.CustomerId ,
+	c.FirstName || ' ' || c.LastName AS FullName
+FROM
+	Customer c
+WHERE
+	c.CustomerId NOT IN (
+	SELECT
+		DISTINCT i.CustomerId
+	FROM
+		Invoice i
+		)
+
+
+SELECT 
+	c.CustomerId ,
+	c.FirstName || ' ' || c.LastName AS FullName
+FROM
+	Customer c
+LEFT JOIN Invoice i ON
+	c.CustomerId = i.CustomerId
+WHERE i.InvoiceId IS NULL
+
+
+--Both suggested this
+SELECT
+    c.CustomerId,
+    c.FirstName || ' ' || c.LastName AS FullName
+FROM Customer c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Invoice i
+    WHERE i.CustomerId = c.CustomerId
+);
