@@ -273,3 +273,113 @@ WHERE NOT EXISTS (
     FROM Invoice i
     WHERE i.CustomerId = c.CustomerId
 );
+
+
+--34.Show all tracks priced above the average track price.
+SELECT
+	t.TrackId ,
+	t.Name AS TrackName ,
+	t.UnitPrice
+FROM
+	Track t
+WHERE
+	t.UnitPrice > (
+	SELECT
+		AVG(t2.UnitPrice)
+	FROM
+		Track t2 )
+
+
+--35.List customers whose email contains “gmail”.
+SELECT
+	c.CustomerId ,
+	c.FirstName || ' ' || c.LastName AS FullName,
+	c.Email
+FROM
+	Customer c
+WHERE c.Email LIKE '%gmail%'
+
+
+--36.Show invoices between two specific dates.
+SELECT
+	i.InvoiceDate
+FROM
+	Invoice i
+WHERE
+	i.InvoiceDate > '2009-01-01'
+	AND i.InvoiceDate < '2009-01-31'
+	
+
+SELECT
+	i.InvoiceDate
+FROM
+	Invoice i
+WHERE
+	i.InvoiceDate BETWEEN '2009-01-01' AND '2009-01-31'
+
+
+--37.Display top 3 countries by total sales.
+SELECT
+	i.BillingCountry ,
+	SUM(i.Total) AS TotalSales
+FROM
+	Invoice i
+GROUP BY
+	i.BillingCountry
+ORDER BY TotalSales DESC
+LIMIT 3
+
+
+--38.Show total sales per year.
+SELECT
+	STRFTIME('%Y', i.InvoiceDate ) AS SaleYear,
+	SUM(i.Total) AS Sales
+FROM
+	Invoice i
+GROUP BY
+	STRFTIME('%Y', i.InvoiceDate )
+
+
+--39.List tracks and categorize them as “Long” or “Short” (CASE).
+SELECT
+	t.TrackId,
+	t.Name as TrackName,
+	t.Milliseconds As TrackLength,
+	(CASE
+		when t.Milliseconds > 500000 then 'Long'
+		when t.Milliseconds > 200000 AND t.Milliseconds < 500000 then 'Medium'		
+		else 'Short'
+	END) as Category
+from
+	Track t
+	
+--both suggested the below case statement condition
+SELECT
+	t.TrackId,
+	t.Name AS TrackName,
+	t.Milliseconds AS TrackLength,
+	CASE
+		WHEN t.Milliseconds >= 500000 THEN 'Long'
+		WHEN t.Milliseconds >= 200000 THEN 'Medium'		
+		ELSE 'Short'
+	END AS Category
+FROM
+	Track t;
+
+
+--40.Show albums that have more than 10 tracks.
+SELECT
+	a.AlbumId ,
+	a.Title AS AlbumName,
+	COUNT(t.TrackId) AS NumOfTracks
+FROM
+	Track t
+INNER JOIN Album a ON
+	t.AlbumId = a.AlbumId
+GROUP BY
+	a.AlbumId ,
+	a.Title
+HAVING
+	NumOfTracks > 10
+ORDER BY
+	NumOfTracks DESC
